@@ -5,6 +5,11 @@
   <nav class="nav-links">
     <a mat-button routerLink="/services">Szolgáltatások</a>
     <a mat-button routerLink="/appointment">Időpontfoglalás</a>
+
+    @if (isLoggedIn) {
+      <a mat-button (click)="logout()">Kijelentkezés</a>
+    }
+
   </nav>
 </mat-toolbar>
 
