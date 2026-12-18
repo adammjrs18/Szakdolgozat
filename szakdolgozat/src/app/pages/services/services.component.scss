@@ -1,0 +1,97 @@
+$primary: #3f51b5;
+$border: #e5e7eb;
+$surface: #ffffff;
+$bg: #f3f4f6;
+$text-dark: #111827;
+$text-body: #374151;
+$text-muted: #6b7280;
+
+:host {
+  display: block;
+  background-color: $bg;
+  min-height: 100vh;
+  padding: 2rem 1rem;
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+}
+
+.services-page {
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  background: $surface;
+  padding: 1.5rem 2rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  margin-bottom: 1.5rem;
+
+  h1 {
+    margin: 0 0 0.25rem;
+    font-size: 1.6rem;
+    color: $text-dark;
+  }
+
+  p {
+    margin: 0;
+    color: $text-muted;
+    font-size: 0.92rem;
+  }
+}
+
+.status-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  background: $surface;
+  padding: 2.5rem;
+  border-radius: 12px;
+  color: $text-muted;
+}
+
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 1.25rem;
+}
+
+.service-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: $surface;
+  border-color: $border;
+  border-radius: 10px;
+
+  .card-body {
+    flex: 1 1 auto;
+    padding-top: 0.75rem;
+  }
+
+  .service-desc {
+    margin: 0;
+    font-size: 0.88rem;
+    color: $text-body;
+    line-height: 1.45;
+  }
+
+  .card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.85rem 1rem;
+    border-top: 1px solid $border;
+  }
+
+  .service-price {
+    font-weight: 700;
+    font-size: 1rem;
+    color: $primary;
+  }
+}

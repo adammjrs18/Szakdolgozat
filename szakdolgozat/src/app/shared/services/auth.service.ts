@@ -62,6 +62,11 @@ export class AuthService {
     return this.currentUser;
    }
 
+
+   getCurrentUserId(): string | null {
+     return this.auth.currentUser?.uid ?? null;
+   }
+
    updateLoginStatus(isLoggedIn: boolean): void {
     localStorage.setItem('isLoggedIn', isLoggedIn ? 'true': 'false');
    }

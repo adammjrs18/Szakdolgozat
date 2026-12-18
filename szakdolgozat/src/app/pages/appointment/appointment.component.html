@@ -1,1 +1,149 @@
+<div class="booking-container">
+  <header class="header">
+    <h1>Időpontfoglalás</h1>
+    <p>Válassza ki a kívánt szolgáltatást, fodrászt és időpontot.</p>
+  </header>
 
+  <!-- Sikeres foglalás nézet -->
+  <div *ngIf="isCompleted" class="success-card">
+    <div class="success-icon">✓</div>
+    <h2>Sikeres foglalás!</h2>
+    <p>A foglalását sikeresen rögzítettük a profiljában.</p>
+
+    <div class="summary-box">
+      <div><span>Szolgáltatás:</span> <strong>{{ selectedService?.name }}</strong></div>
+      <div>
+        <span>Fodrász:</span>
+        <strong>{{ selectedHairdresser?.name?.lastname }} {{ selectedHairdresser?.name?.firstname }}</strong>
+      </div>
+      <div><span>Időpont:</span> <strong>{{ selectedDate | date:'yyyy.MM.dd.' }} - {{ selectedTime }}</strong></div>
+      <div><span>Ár:</span> <strong>{{ selectedService?.price | number }} Ft</strong></div>
+    </div>
+
+    <button mat-flat-button color="primary" (click)="reset(stepper)">Új időpont foglalása</button>
+  </div>
+
+  <!-- Angular Material Vertical Stepper -->
+  <mat-stepper orientation="vertical" [linear]="true" #stepper [hidden]="isCompleted">
+
+    <!-- 1. LÉPÉS: Szolgáltatás -->
+    <mat-step [stepControl]="serviceForm" label="Szolgáltatás kiválasztása">
+      <div class="step-content">
+        <div class="service-list">
+          <div
+            *ngFor="let service of services"
+            class="service-card"
+            [class.selected]="selectedService?.id === service.id"
+            (click)="selectService(service)">
+            <div>
+              <div class="service-name">{{ service.name }}</div>
+              <div class="service-meta">{{ service.duration }} perc</div>
+              <!--<div class="service-desc" *ngIf="service.description">{{ service.description }}</div>-->
+            </div>
+            <div class="service-price">{{ service.price | number }} Ft</div>
+          </div>
+        </div>
+
+        <div class="step-actions">
+          <button mat-flat-button color="primary" matStepperNext [disabled]="serviceForm.invalid">
+            Tovább
+          </button>
+        </div>
+      </div>
+    </mat-step>
+
+    <!-- 2. LÉPÉS: Fodrász kiválasztása (csak a név látszik) -->
+    <mat-step [stepControl]="hairdresserForm" label="Fodrász kiválasztása">
+      <div class="step-content">
+        <div class="service-list">
+          <div
+            *ngFor="let hairdresser of hairdressers"
+            class="service-card"
+            [class.selected]="selectedHairdresser?.id === hairdresser.id"
+            (click)="selectHairdresser(hairdresser)">
+            <div class="service-name">
+              {{ hairdresser.name.lastname }} {{ hairdresser.name.firstname }}
+            </div>
+            <mat-icon>person</mat-icon>
+          </div>
+        </div>
+
+        <div class="step-actions">
+          <button mat-stroked-button matStepperPrevious>Vissza</button>
+          <button mat-flat-button color="primary" matStepperNext [disabled]="hairdresserForm.invalid">
+            Tovább
+          </button>
+        </div>
+      </div>
+    </mat-step>
+
+    <!-- 3. LÉPÉS: Naptár és időpontok (08:00 - 20:00) -->
+    <mat-step [stepControl]="dateTimeForm" label="Dátum és időpont">
+      <div class="step-content">
+        <label class="field-label">Válasszon napot:</label>
+        <div class="calendar-wrapper">
+          <mat-calendar
+            [selected]="selectedDate"
+            [minDate]="minDate"
+            [maxDate]="maxDate"
+            [dateFilter]="dateFilter"
+            (selectedChange)="onDateSelected($event)">
+          </mat-calendar>
+        </div>
+
+        <div *ngIf="selectedDate">
+          <label class="field-label">Időpontok ({{ selectedDate | date:'yyyy.MM.dd.' }}):</label>
+          <div class="times-grid">
+            <button
+              type="button"
+              *ngFor="let time of timeSlots"
+              class="time-chip"
+              [class.selected]="selectedTime === time"
+              [class.booked]="isTimeBooked(time)"
+              [disabled]="isTimeBooked(time)"
+              (click)="selectTime(time)">
+              {{ time }}
+            </button>
+          </div>
+        </div>
+
+        <div class="step-actions">
+          <button mat-stroked-button matStepperPrevious>Vissza</button>
+          <button mat-flat-button color="primary" matStepperNext [disabled]="dateTimeForm.invalid">
+            Tovább
+          </button>
+        </div>
+      </div>
+    </mat-step>
+
+    <!-- 4. LÉPÉS: Összegzés és véglegesítés -->
+    <mat-step label="Foglalás véglegesítése">
+      <div class="step-content">
+        <div class="summary-box">
+          <div><span>Szolgáltatás:</span> <strong>{{ selectedService?.name }}</strong></div>
+          <div>
+            <span>Fodrász:</span>
+            <strong>{{ selectedHairdresser?.name?.lastname }} {{ selectedHairdresser?.name?.firstname }}</strong>
+          </div>
+          <div><span>Időtartam:</span> <strong>{{ selectedService?.duration }} perc</strong></div>
+          <div><span>Dátum:</span> <strong>{{ selectedDate | date:'yyyy.MM.dd.' }}</strong></div>
+          <div><span>Időpont:</span> <strong>{{ selectedTime }}</strong></div>
+          <div><span>Fizetendő:</span> <strong>{{ selectedService?.price | number }} Ft</strong></div>
+        </div>
+
+        <div class="step-actions">
+          <button type="button" mat-stroked-button matStepperPrevious>Vissza</button>
+          <button
+            type="button"
+            mat-flat-button
+            color="primary"
+            [disabled]="isSubmitting"
+            (click)="submitBooking()">
+            {{ isSubmitting ? 'Mentés...' : 'Foglalás véglegesítése' }}
+          </button>
+        </div>
+      </div>
+    </mat-step>
+
+  </mat-stepper>
+</div>

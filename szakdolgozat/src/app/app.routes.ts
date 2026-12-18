@@ -9,7 +9,7 @@ import { ProfileComponent } from './pages/proflie/proflie.component';
 
 export const routes: Routes = [
   {path: 'home', component: HomeComponent,},
-  {path: 'services', component: ServicesComponent, canActivate: [publicGuard]},
+  {path: 'services', component: ServicesComponent},
   {path: 'appointment', component: AppointmentComponent, canActivate: [authGuard]},
   {path: 'login', component: LoginComponent, canActivate: [publicGuard]},
   {path: 'register', component: RegisterComponent, canActivate: [publicGuard]},

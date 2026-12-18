@@ -1,1 +1,33 @@
-<p>services works!</p>
+<section class="services-page">
+  <header class="page-header">
+    <div>
+      <h1>Szolgáltatásaink</h1>
+      <p *ngIf="services$ | async as services">
+        Elérhető szolgáltatások száma: <strong>{{ services.length }}</strong>
+      </p>
+    </div>
+  </header>
+
+  <ng-container *ngIf="services$ | async as services;">
+    <div *ngIf="services.length === 0" class="status-box">
+      Jelenleg nincs elem a Firestore <code>services</code> kollekciójában.
+    </div>
+
+    <div *ngIf="services.length > 0" class="services-grid">
+      <mat-card *ngFor="let service of services" class="service-card" appearance="outlined">
+        <mat-card-header>
+          <mat-card-title>{{ service.name }}</mat-card-title>
+          <mat-card-subtitle>{{ service.duration }} perc</mat-card-subtitle>
+        </mat-card-header>
+
+        <mat-card-content class="card-body">
+          <p *ngIf="service.description" class="service-desc">{{ service.description }}</p>
+        </mat-card-content>
+        
+        <mat-card-footer class="card-footer">
+          <span class="service-price">{{ service.price | number }} Ft</span>
+        </mat-card-footer>
+      </mat-card>
+    </div>
+  </ng-container>
+</section>
