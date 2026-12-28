@@ -1,4 +1,4 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable,EnvironmentInjector, inject, runInInjectionContext } from '@angular/core';
 import {
   Firestore,
   collection,
@@ -9,7 +9,8 @@ import {
   getDocs,
   doc,
   updateDoc,
-  arrayUnion
+  arrayUnion,
+  getDoc
 } from '@angular/fire/firestore';
 import { Observable } from 'rxjs';
 import { Appointment } from '../../models/appointments';
@@ -20,6 +21,8 @@ import { UserProfile } from '../../models/user';
 })
 export class AppointmentService {
   private firestore = inject(Firestore);
+  private injector = inject(EnvironmentInjector);
+
 
   // Fodrászok lekérése a Users kollekcióból role alapján
   getHairdressers(): Observable<UserProfile[]> {
@@ -60,13 +63,6 @@ export class AppointmentService {
     return docRef.id;
   }
 
-  // Vendég saját foglalásai
-  getUserAppointments(userId: string): Observable<Appointment[]> {
-    const ref = collection(this.firestore, 'Appointments');
-    const q = query(ref, where('userId', '==', userId));
-    return collectionData(q, { idField: 'id' }) as Observable<Appointment[]>;
-  }
-
   // Fodrász saját beérkezett foglalásai
   getHairdresserAppointments(hairdresserId: string): Observable<Appointment[]> {
     const ref = collection(this.firestore, 'Appointments');
@@ -74,9 +70,21 @@ export class AppointmentService {
     return collectionData(q, { idField: 'id' }) as Observable<Appointment[]>;
   }
 
-  // Admin nézet: összes foglalás
-  getAllAppointments(): Observable<Appointment[]> {
-    const ref = collection(this.firestore, 'Appointments');
-    return collectionData(ref, { idField: 'id' }) as Observable<Appointment[]>;
+    // Foglalások lekérése a felhasználó profiljában tárolt appointments ID tömb alapján
+  async getAppointmentsByIds(ids: string[]): Promise<Appointment[]> {
+    const uniqueIds = Array.from(new Set((ids ?? []).filter(Boolean)));
+    if (uniqueIds.length === 0) return [];
+
+    const snapshots = await Promise.all(
+      uniqueIds.map(id =>
+        runInInjectionContext(this.injector, () =>
+          getDoc(doc(this.firestore, `Appointments/${id}`))
+        )
+      )
+    );
+
+    return snapshots
+      .filter(snap => snap.exists())
+      .map(snap => ({ id: snap.id, ...snap.data() }) as Appointment);
   }
 }

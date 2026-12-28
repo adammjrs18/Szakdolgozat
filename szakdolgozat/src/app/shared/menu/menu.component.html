@@ -2,15 +2,30 @@
 <mat-toolbar color="primary">
   <a class="brand" routerLink="/home">Aura Hair Studio</a>
 
-  <nav class="nav-links">
+<nav class="nav-links">
     <a mat-button routerLink="/services">Szolgáltatások</a>
-    <a mat-button routerLink="/appointment">Időpontfoglalás</a>
 
     @if (isLoggedIn) {
-      <a mat-button routerLink="/profile">Profil</a>
-      <a mat-button (click)="logout()">Kijelentkezés</a>
-    }
+      @if (authService.userRole() === 'user') {
+        <a mat-button routerLink="/appointment">Időpontfoglalás</a>
+      }
 
+      @if (authService.userRole() === 'user' || authService.userRole() === 'hairdresser') {
+        <a mat-button routerLink="/profile">Profil</a>
+      }
+
+      @if (authService.userRole() === 'hairdresser') {
+        <a mat-button routerLink="/calendar">Naptár</a>
+      }
+
+      @if (authService.userRole() === 'admin') {
+        <a mat-button routerLink="/admin-profile">Admin</a>
+      }
+
+      <a mat-button (click)="logout()">Kijelentkezés</a>
+    } @else {
+      <a mat-button routerLink="/login">Bejelentkezés</a>
+    }
   </nav>
 </mat-toolbar>
 

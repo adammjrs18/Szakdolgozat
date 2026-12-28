@@ -12,3 +12,5 @@ export interface Appointment {
   status: 'confirmed' | 'cancelled';
   createdAt: Date;
 }
+
+

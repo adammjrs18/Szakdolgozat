@@ -1,17 +1,104 @@
-<div class="profile-container">
-  @if (userProfile$ | async; as profile) {
-    <mat-card class="profile-card">
-      <mat-card-header>
-        <mat-card-title>{{ profile.name.firstname }} {{ profile.name.lastname }}</mat-card-title>
-        <mat-card-subtitle>{{ profile.email }}</mat-card-subtitle>
-      </mat-card-header>
+<section class="profile-page">
+  @if (isLoadingProfile()) {
+    <div class="loading-box">
+      <mat-spinner diameter="40"></mat-spinner>
+      <p>Profil betöltése...</p>
+    </div>
+  } @else {
+    @if (userProfile(); as profile) {
+      <!-- Profil kártya -->
+      <div class="profile-card">
+        <div class="profile-header">
+          <div class="avatar-circle">{{ initials() }}</div>
+          <div class="identity-text">
+            <div class="name-row">
+              <h1>{{ fullName() }}</h1>
+              @if (roleLabel()) {
+                <span class="role-badge">{{ roleLabel() }}</span>
+              }
+            </div>
+            <p class="subtitle">{{ profile.email }}</p>
+          </div>
+        </div>
 
-      <mat-card-content>
-        <p><strong>Szerepkör:</strong> {{ profile.role }}</p>
-        <p><strong>Születési dátum:</strong> {{ profile.birthdate }}</p>
-        <p><strong>Telefonszám:</strong> {{ profile.phonenumber }}</p>
-        <p><strong>Foglalások száma:</strong> {{ profile.appointments.length }}</p>
-      </mat-card-content>
-    </mat-card>
+        <div class="info-grid">
+          <div class="info-item">
+            <div class="info-icon">
+              <mat-icon>email</mat-icon>
+            </div>
+            <div>
+              <span class="info-label">E-mail cím</span>
+              <strong class="info-value">{{ profile.email || 'Nincs megadva' }}</strong>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <div class="info-icon">
+              <mat-icon>phone</mat-icon>
+            </div>
+            <div>
+              <span class="info-label">Telefonszám</span>
+              <strong class="info-value">{{ profile.phonenumber || 'Nincs megadva' }}</strong>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <div class="info-icon">
+              <mat-icon>cake</mat-icon>
+            </div>
+            <div>
+              <span class="info-label">Születési dátum</span>
+              <strong class="info-value">{{ profile.birthdate || 'Nincs megadva' }}</strong>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <div class="info-icon">
+              <mat-icon>event_available</mat-icon>
+            </div>
+            <div>
+              <span class="info-label">Foglalások száma</span>
+              <strong class="info-value">{{ appointments().length }} db</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Foglalási előzmények -->
+      <div class="history-card">
+        <div class="history-header">
+          <div class="history-title">
+            <div class="section-icon">
+              <mat-icon>history</mat-icon>
+            </div>
+            <h2>Foglalási előzmények</h2>
+          </div>
+          <span class="count-pill">{{ appointments().length }} db</span>
+        </div>
+
+        @if (isLoadingAppointments()) {
+          <div class="history-loading">
+            <mat-spinner diameter="28"></mat-spinner>
+            <span>Foglalások betöltése...</span>
+          </div>
+        } @else if (appointments().length === 0) {
+          <div class="empty-history">
+            Még nincs rögzített foglalásod.
+          </div>
+        } @else {
+          <div class="history-list">
+            @for (apt of appointments(); track apt.id ?? (apt.date + apt.time)) {
+              <div class="history-row">
+                <span class="row-date">{{ apt.date }}</span>
+                <span class="row-time">{{ apt.time }}</span>
+                <span class="row-service">{{ apt.serviceName }}</span>
+                <span class="row-duration">{{ apt.duration }} perc</span>
+                <span class="row-price">{{ apt.price | number }} Ft</span>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    }
   }
-</div>
+</section>

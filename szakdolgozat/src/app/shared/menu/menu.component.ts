@@ -21,7 +21,7 @@ export class MenuComponent implements OnDestroy {
 
   private authSubscription?: Subscription;
 
-  constructor (private authService: AuthService){}
+  constructor (public authService: AuthService){}
 
   ngOnInit(): void {
     this.authSubscription = this.authService.currentUser.subscribe((user) => {

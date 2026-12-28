@@ -1,0 +1,353 @@
+<section class="calendar-page">
+  <!-- Fő fejléc: cím balra, Ma és nézetváltó jobbra -->
+  <header class="calendar-header">
+    <h1 class="page-title">Naptár</h1>
+
+    <div class="header-actions">
+      <button
+        type="button"
+        class="action-link-btn"
+        (click)="goToToday()"
+        matTooltip="Ugrás a mai napra">
+        <mat-icon>today</mat-icon>
+        <span>Ma</span>
+      </button>
+
+      <button
+        type="button"
+        class="view-select-btn"
+        [matMenuTriggerFor]="viewMenu"
+        aria-label="Nézet váltása">
+        <span>{{ viewModeLabel() }}</span>
+        <mat-icon>expand_more</mat-icon>
+      </button>
+
+      <mat-menu #viewMenu="matMenu" xPosition="before">
+        <button mat-menu-item (click)="setViewMode('day')">
+          <mat-icon>{{ viewMode() === 'day' ? 'check' : 'view_day' }}</mat-icon>
+          <span>Napi nézet</span>
+        </button>
+        <button mat-menu-item (click)="setViewMode('week')">
+          <mat-icon>{{ viewMode() === 'week' ? 'check' : 'view_week' }}</mat-icon>
+          <span>Heti nézet</span>
+        </button>
+        <button mat-menu-item (click)="setViewMode('month')">
+          <mat-icon>{{ viewMode() === 'month' ? 'check' : 'calendar_view_month' }}</mat-icon>
+          <span>Havi nézet</span>
+        </button>
+      </mat-menu>
+    </div>
+  </header>
+
+  <!-- Teljes naptár szélességű dátumnavigációs sáv -->
+  <div class="date-nav-bar">
+    <button
+      type="button"
+      class="nav-arrow-btn"
+      (click)="previousPeriod()"
+      aria-label="Előző időszak">
+      <mat-icon>chevron_left</mat-icon>
+    </button>
+
+    <span class="date-range-text">{{ dateRangeLabel() }}</span>
+
+    <button
+      type="button"
+      class="nav-arrow-btn"
+      (click)="nextPeriod()"
+      aria-label="Következő időszak">
+      <mat-icon>chevron_right</mat-icon>
+    </button>
+  </div>
+
+  <!-- Hibaüzenet vagy töltésjelző -->
+  @if (loadError()) {
+    <div class="state-banner error">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ loadError() }}</span>
+    </div>
+  }
+
+  @if (isLoading()) {
+    <div class="loading-state">
+      <mat-spinner diameter="40"></mat-spinner>
+      <p>Foglalások betöltése...</p>
+    </div>
+  } @else {
+
+    <!-- ==================== HETI NÉZET ==================== -->
+    @if (viewMode() === 'week') {
+      <div class="calendar-surface week-view-wrapper">
+        <div class="week-grid-container">
+          <!-- Napok fejléce -->
+          <div class="week-header-row">
+            <div class="time-gutter-header"></div>
+            @for (day of weekDays(); track day.dateStr) {
+              <button
+                type="button"
+                class="day-header-cell"
+                [class.is-today]="day.isToday"
+                (click)="openDayView(day.date)"
+                matTooltip="Megnyitás napi nézetben">
+                <span class="weekday-name">{{ day.weekdayLabel }}</span>
+                <span class="day-number" [class.today-badge]="day.isToday">
+                  {{ day.dayNumber }}
+                </span>
+              </button>
+            }
+          </div>
+
+          <!-- Időrács (8:00 - 20:00) -->
+          <div class="time-grid-body week-body">
+            <!-- Bal oldali óra oszlop -->
+            <div class="time-gutter" [style.height.px]="totalGridHeightPx">
+              @for (hour of hours; track hour) {
+                <div class="time-slot-label" [style.height.px]="hourHeightPx">
+                  <span>{{ formatHourLabel(hour) }}</span>
+                </div>
+              }
+            </div>
+
+            <!-- 7 nap oszlopa -->
+            @for (day of weekDays(); track day.dateStr) {
+              <div
+                class="day-column"
+                [class.is-today]="day.isToday"
+                [style.height.px]="totalGridHeightPx">
+
+                <!-- Óra és félórás háttérrács -->
+                @for (hour of hours; track hour) {
+                  <div class="hour-cell" [style.height.px]="hourHeightPx">
+                    <div class="half-hour-line"></div>
+                  </div>
+                }
+
+                <!-- Élő aktuális idővonal -->
+                @if (day.isToday && currentTimeOffsetPx() !== null) {
+                  <div class="current-time-line" [style.top.px]="currentTimeOffsetPx()">
+                    <span class="current-time-dot"></span>
+                  </div>
+                }
+
+                <!-- Foglalási blokkok -->
+                @for (ev of day.positionedEvents; track ev.appointment.id ?? (ev.appointment.date + ev.appointment.time + ev.appointment.userId)) {
+                  <button
+                    type="button"
+                    class="event-block"
+                    [style.top.px]="ev.topPx"
+                    [style.height.px]="ev.heightPx"
+                    [style.left.%]="ev.leftPercent"
+                    [style.width.%]="ev.widthPercent"
+                    (click)="openAppointmentDetails(ev, $event)">
+                    <div class="event-time">{{ ev.appointment.time }} – {{ ev.endTime }}</div>
+                    <div class="event-service">{{ ev.appointment.serviceName }}</div>
+                    @if (ev.heightPx >= 54) {
+                      <div class="event-client">{{ ev.clientName }}</div>
+                    }
+                  </button>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- ==================== NAPI NÉZET ==================== -->
+    @if (viewMode() === 'day') {
+      <div class="calendar-surface day-grid-card">
+        <div class="day-view-header">
+          <div class="time-gutter-header"></div>
+          <div
+            class="day-header-cell single-day-header"
+            [class.is-today]="selectedDay().isToday">
+            <span class="weekday-name">{{ selectedDay().weekdayLabel }}</span>
+            <span class="day-number" [class.today-badge]="selectedDay().isToday">
+              {{ selectedDay().dayNumber }}
+            </span>
+          </div>
+        </div>
+
+        <div class="time-grid-body day-body">
+          <div class="time-gutter" [style.height.px]="totalGridHeightPx">
+            @for (hour of hours; track hour) {
+              <div class="time-slot-label" [style.height.px]="hourHeightPx">
+                <span>{{ formatHourLabel(hour) }}</span>
+              </div>
+            }
+          </div>
+
+          <div
+            class="day-column single-day-column"
+            [class.is-today]="selectedDay().isToday"
+            [style.height.px]="totalGridHeightPx">
+            @for (hour of hours; track hour) {
+              <div class="hour-cell" [style.height.px]="hourHeightPx">
+                <div class="half-hour-line"></div>
+              </div>
+            }
+
+            @if (selectedDay().isToday && currentTimeOffsetPx() !== null) {
+              <div class="current-time-line" [style.top.px]="currentTimeOffsetPx()">
+                <span class="current-time-dot"></span>
+              </div>
+            }
+
+            @for (ev of selectedDay().positionedEvents; track ev.appointment.id ?? (ev.appointment.date + ev.appointment.time + ev.appointment.userId)) {
+              <button
+                type="button"
+                class="event-block day-event-block"
+                [style.top.px]="ev.topPx"
+                [style.height.px]="ev.heightPx"
+                [style.left.%]="ev.leftPercent"
+                [style.width.%]="ev.widthPercent"
+                (click)="openAppointmentDetails(ev, $event)">
+                <div class="day-event-top">
+                  <span class="event-time">{{ ev.appointment.time }} – {{ ev.endTime }} ({{ ev.durationMinutes }} perc)</span>
+                  <span class="event-price">{{ ev.appointment.price | number }} Ft</span>
+                </div>
+                <div class="event-service">{{ ev.appointment.serviceName }}</div>
+                <div class="event-client">
+                  <mat-icon>person</mat-icon>
+                  <span>{{ ev.clientName }}</span>
+                  @if (ev.clientPhone) {
+                    <span class="client-phone">• {{ ev.clientPhone }}</span>
+                  }
+                </div>
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- ==================== HAVI NÉZET ==================== -->
+    @if (viewMode() === 'month') {
+      <div class="calendar-surface month-view-wrapper">
+        <div class="month-weekdays-row">
+          @for (weekday of weekdayHeaders; track weekday) {
+            <div class="month-weekday-cell">{{ weekday }}</div>
+          }
+        </div>
+
+        <div class="month-grid">
+          @for (week of monthWeeks(); track week[0].dateStr) {
+            @for (day of week; track day.dateStr) {
+              <div
+                class="month-day-cell"
+                [class.outside-month]="!day.isCurrentMonth"
+                [class.is-today]="day.isToday"
+                (click)="openDayView(day.date)">
+                <div class="month-day-top">
+                  <span class="month-day-number" [class.today-badge]="day.isToday">
+                    {{ day.dayNumber }}
+                  </span>
+                </div>
+
+                <div class="month-events">
+                  @for (ev of day.events.slice(0, 3); track ev.appointment.id ?? (ev.appointment.date + ev.appointment.time + ev.appointment.userId)) {
+                    <button
+                      type="button"
+                      class="month-event-pill"
+                      (click)="openAppointmentDetails(ev, $event)">
+                      <span class="pill-time">{{ ev.appointment.time }}</span>
+                      <span class="pill-title">{{ ev.appointment.serviceName }}</span>
+                    </button>
+                  }
+
+                  @if (day.events.length > 3) {
+                    <button
+                      type="button"
+                      class="more-events-btn"
+                      (click)="openDayView(day.date); $event.stopPropagation()">
+                      +{{ day.events.length - 3 }} további
+                    </button>
+                  }
+                </div>
+              </div>
+            }
+          }
+        </div>
+      </div>
+    }
+
+  }
+
+  <!-- ==================== FOGLALÁS RÉSZLETEI MODÁL ==================== -->
+  @if (selectedAppointment(); as selected) {
+    <div class="modal-backdrop" (click)="closeAppointmentDetails()">
+      <div class="detail-modal" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+        <div class="modal-header">
+          <h2>{{ selected.appointment.serviceName }}</h2>
+
+          <button
+            type="button"
+            class="close-modal-btn"
+            (click)="closeAppointmentDetails()"
+            aria-label="Bezárás">
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+
+        <div class="modal-body">
+          <div class="detail-row">
+            <mat-icon>event</mat-icon>
+            <div>
+              <span class="detail-label">Dátum</span>
+              <strong>{{ formatAppointmentDate(selected.appointment.date) }}</strong>
+            </div>
+          </div>
+
+          <div class="detail-row">
+            <mat-icon>schedule</mat-icon>
+            <div>
+              <span class="detail-label">Időpont és időtartam</span>
+              <strong>
+                {{ selected.appointment.time }} – {{ selected.endTime }}
+                ({{ selected.durationMinutes }} perc)
+              </strong>
+            </div>
+          </div>
+
+          <div class="detail-row">
+            <mat-icon>payments</mat-icon>
+            <div>
+              <span class="detail-label">Ár</span>
+              <strong>{{ selected.appointment.price | number }} Ft</strong>
+            </div>
+          </div>
+
+          <div class="detail-divider"></div>
+
+          <div class="detail-row">
+            <mat-icon>person</mat-icon>
+            <div>
+              <span class="detail-label">Vendég</span>
+              <strong>{{ selected.clientName }}</strong>
+            </div>
+          </div>
+
+          @if (selected.clientPhone) {
+            <div class="detail-row">
+              <mat-icon>phone</mat-icon>
+              <div>
+                <span class="detail-label">Telefonszám</span>
+                <strong>{{ selected.clientPhone }}</strong>
+              </div>
+            </div>
+          }
+
+          @if (selected.clientEmail) {
+            <div class="detail-row">
+              <mat-icon>email</mat-icon>
+              <div>
+                <span class="detail-label">E-mail cím</span>
+                <strong>{{ selected.clientEmail }}</strong>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  }
+</section>

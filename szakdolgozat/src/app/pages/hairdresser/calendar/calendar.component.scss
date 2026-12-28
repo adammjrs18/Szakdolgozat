@@ -1,0 +1,663 @@
+$primary: #1a56db;
+$primary-soft: #e8f0fe;
+$primary-soft-hover: #dbe7fd;
+$indigo: #3f51b5;
+$indigo-soft: #eef2ff;
+$today-badge: #5b7496;
+$danger: #dc2626;
+$danger-soft: #fef2f2;
+$surface: #ffffff;
+$page-bg: #ffffff;
+$muted-bg: #f8fafc;
+$grid-line: #edf0f4;
+$grid-half-line: #f5f7fa;
+$text-dark: #111827;
+$text-body: #334155;
+$text-muted: #64748b;
+
+:host {
+  display: block;
+  background-color: $page-bg;
+  min-height: calc(100vh - 64px);
+  padding: 1.75rem 1.5rem 3rem;
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+  color: $text-dark;
+}
+
+.calendar-page {
+  max-width: 1140px;
+  margin: 0 auto;
+}
+
+
+/* Fejléc */
+.calendar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.page-title {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: $text-dark;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.action-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.8rem;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: $primary;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+
+  &:hover {
+    background-color: $primary-soft;
+  }
+}
+
+.view-select-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 0.95rem 0.55rem 1.05rem;
+  border: none;
+  border-radius: 8px;
+  background-color: $primary-soft;
+  color: $text-dark;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+
+  mat-icon {
+    font-size: 19px;
+    width: 19px;
+    height: 19px;
+    color: $text-body;
+  }
+
+  &:hover {
+    background-color: $primary-soft-hover;
+  }
+}
+
+/* Teljes naptár szélességű dátumnavigációs sáv */
+.date-nav-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.4rem 0.6rem;
+  margin-bottom: 1.25rem;
+  background-color: $muted-bg;
+  border: 1px solid $grid-line;
+  border-radius: 10px;
+  gap: 0.75rem;
+}
+
+.nav-arrow-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: $text-dark;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+
+  &:hover {
+    background-color: #e2e8f0;
+  }
+}
+
+.date-range-text {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: $text-dark;
+  text-align: center;
+}
+
+/* Állapotok */
+.state-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.9rem 1.1rem;
+  border-radius: 10px;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+
+  &.error {
+    background-color: $danger-soft;
+    color: $danger;
+    border: 1px solid #fecaca;
+  }
+}
+
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem 1rem;
+  gap: 0.85rem;
+  color: $text-muted;
+}
+
+/* Közös naptárfelület */
+.calendar-surface {
+  background: $surface;
+  border: 1px solid $grid-line;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+/* ==================== HETI NÉZET ==================== */
+.week-view-wrapper {
+  overflow-x: auto;
+}
+
+.week-grid-container {
+  min-width: 820px;
+}
+
+.week-header-row,
+.week-body {
+  display: grid;
+  grid-template-columns: 64px repeat(7, minmax(0, 1fr));
+}
+
+.week-header-row {
+  background-color: $surface;
+  border-bottom: 1px solid $grid-line;
+}
+
+.day-header-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.65rem 0.25rem;
+  border: none;
+  border-left: 1px solid $grid-line;
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+
+  &:hover {
+    background-color: #f8fafc;
+  }
+}
+
+.weekday-name {
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: $text-muted;
+  text-transform: lowercase;
+}
+
+.day-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: $text-dark;
+
+  &.today-badge {
+    background-color: $today-badge;
+    color: $surface;
+  }
+}
+
+/* Időrács */
+.time-gutter {
+  background-color: $surface;
+}
+
+.time-slot-label {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 0.3rem 0.6rem 0 0;
+  box-sizing: border-box;
+  border-bottom: 1px solid transparent;
+
+  span {
+    font-size: 0.75rem;
+    color: $text-muted;
+    line-height: 1;
+  }
+}
+
+.day-column {
+  position: relative;
+  border-left: 1px solid $grid-line;
+  background-color: $surface;
+}
+
+.hour-cell {
+  position: relative;
+  box-sizing: border-box;
+  border-bottom: 1px solid $grid-line;
+
+  .half-hour-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    border-top: 1px dashed $grid-half-line;
+    pointer-events: none;
+  }
+}
+
+.current-time-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background-color: $danger;
+  z-index: 4;
+  pointer-events: none;
+
+  .current-time-dot {
+    position: absolute;
+    left: -4px;
+    top: -3px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: $danger;
+  }
+}
+
+/* Foglalási kártyák az időrácson */
+.event-block {
+  position: absolute;
+  z-index: 2;
+  box-sizing: border-box;
+  padding: 5px 7px;
+  border: 1px solid rgba(63, 81, 181, 0.25);
+  border-left: 3.5px solid $indigo;
+  border-radius: 6px;
+  background-color: $indigo-soft;
+  color: $text-dark;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+
+  &:hover {
+    z-index: 5;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+    background-color: #e0e7ff;
+  }
+
+  .event-time {
+    font-size: 0.71rem;
+    font-weight: 600;
+    color: $indigo;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .event-service {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: $text-dark;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .event-client {
+    font-size: 0.74rem;
+    color: $text-body;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+
+    mat-icon {
+      font-size: 14px;
+      width: 14px;
+      height: 14px;
+    }
+  }
+}
+
+/* ==================== NAPI NÉZET ==================== */
+.day-view-header,
+.day-body {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+}
+
+.day-view-header {
+  border-bottom: 1px solid $grid-line;
+}
+
+.single-day-header {
+  cursor: default;
+  flex-direction: row;
+  gap: 0.6rem;
+  padding: 0.8rem 1rem;
+  justify-content: flex-start;
+
+  &:hover {
+    background: transparent;
+  }
+}
+
+.day-event-block {
+  padding: 6px 12px;
+  gap: 2px;
+
+  .day-event-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .event-price {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: $indigo;
+  }
+
+  .client-phone {
+    color: $text-muted;
+  }
+}
+
+/* ==================== HAVI NÉZET ==================== */
+.month-weekdays-row {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border-bottom: 1px solid $grid-line;
+  background-color: $muted-bg;
+}
+
+.month-weekday-cell {
+  padding: 0.65rem 0.5rem;
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: $text-muted;
+  text-transform: lowercase;
+}
+
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.month-day-cell {
+  min-height: 118px;
+  padding: 0.45rem;
+  border-right: 1px solid $grid-line;
+  border-bottom: 1px solid $grid-line;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  cursor: pointer;
+  background-color: $surface;
+  transition: background-color 0.12s ease;
+
+  &:nth-child(7n) {
+    border-right: none;
+  }
+
+  &:hover {
+    background-color: #f8fafc;
+  }
+
+  &.outside-month {
+    background-color: #f9fafb;
+
+    .month-day-number {
+      color: #cbd5e1;
+    }
+  }
+}
+
+.month-day-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.month-day-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: $text-dark;
+
+  &.today-badge {
+    background-color: $today-badge;
+    color: $surface;
+  }
+}
+
+.month-events {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.month-event-pill {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 3px 6px;
+  border: none;
+  border-left: 3px solid $indigo;
+  border-radius: 4px;
+  background-color: $indigo-soft;
+  color: $text-dark;
+  font-size: 0.73rem;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+
+  &:hover {
+    background-color: #e0e7ff;
+  }
+
+  .pill-time {
+    font-weight: 700;
+    color: $indigo;
+    flex-shrink: 0;
+  }
+
+  .pill-title {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.more-events-btn {
+  border: none;
+  background: transparent;
+  padding: 2px 4px;
+  color: $primary;
+  font-size: 0.73rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+/* ==================== RÉSZLETEK MODÁL ==================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 1200;
+}
+
+.detail-modal {
+  width: 100%;
+  max-width: 460px;
+  background: $surface;
+  border-radius: 14px;
+  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.22);
+  overflow: hidden;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.2rem 1.4rem 1rem;
+  border-bottom: 1px solid $grid-line;
+
+  h2 {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: $text-dark;
+  }
+}
+
+.close-modal-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: $text-muted;
+  cursor: pointer;
+
+  &:hover {
+    background-color: $muted-bg;
+    color: $text-dark;
+  }
+}
+
+.modal-body {
+  padding: 1.2rem 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.detail-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.8rem;
+
+  mat-icon {
+    color: $text-muted;
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+    margin-top: 2px;
+  }
+
+  .detail-label {
+    display: block;
+    font-size: 0.76rem;
+    color: $text-muted;
+    margin-bottom: 2px;
+  }
+
+  strong,
+  a {
+    font-size: 0.92rem;
+    color: $text-dark;
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: $primary;
+    text-decoration: underline;
+  }
+}
+
+.detail-divider {
+  height: 1px;
+  background-color: $grid-line;
+  margin: 0.2rem 0;
+}
+
+
+/* ==================== RESZPONZIVITÁS ==================== */
+@media (max-width: 680px) {
+  :host {
+    padding: 1rem 0.75rem 2.5rem;
+  }
+
+  .page-title {
+    font-size: 1.6rem;
+  }
+
+  .month-day-cell {
+    min-height: 82px;
+    padding: 0.3rem;
+  }
+
+  .month-event-pill .pill-time {
+    display: none;
+  }
+}

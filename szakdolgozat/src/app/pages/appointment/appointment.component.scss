@@ -101,40 +101,6 @@ $text-muted: #6b7280;
   color: $text-body;
 }
 
-.days-row {
-  display: flex;
-  gap: 0.5rem;
-  overflow-x: auto;
-  padding-bottom: 0.5rem;
-}
-
-.day-chip {
-  flex: 0 0 auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 0.6rem 0.9rem;
-  border: 1.5px solid $border;
-  border-radius: 8px;
-  background: $surface;
-  cursor: pointer;
-
-  &.selected {
-    border-color: $primary;
-    background-color: $primary-bg;
-    color: $primary;
-  }
-
-  .day-date {
-    font-weight: 600;
-    font-size: 0.9rem;
-  }
-
-  .day-name {
-    font-size: 0.75rem;
-    color: $text-muted;
-  }
-}
 
 .times-grid {
   display: grid;
@@ -157,16 +123,6 @@ $text-muted: #6b7280;
   }
 }
 
-/* Űrlap mezők */
-.form-fields {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-
-  mat-form-field {
-    width: 100%;
-  }
-}
 
 /* Összegző és gombok */
 .summary-box {
